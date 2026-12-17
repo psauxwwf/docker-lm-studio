@@ -1,6 +1,11 @@
 ---
 services:
   lm-studio:
+    image: ghcr.io/psauxwwf/docker-lm-studio:nvidia-latest
+    build:
+      dockerfile: Dockerfile.nvidia
+      additional_contexts:
+        base: service:lm-studio-base
     gpus: all
     environment:
       - AUTO_GPU=true

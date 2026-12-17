@@ -1,7 +1,7 @@
 ---
 x-lm-studio: &lm-studio
   image: ghcr.io/psauxwwf/docker-lm-studio:latest
-  build:
+  build: &lm-studio-build
     context: .
     dockerfile: Dockerfile
     args:
@@ -48,3 +48,8 @@ x-lm-studio: &lm-studio
 services:
   lm-studio:
     <<: *lm-studio
+
+  lm-studio-base:
+    image: ghcr.io/psauxwwf/docker-lm-studio:latest
+    build: *lm-studio-build
+    profiles: [ build ]

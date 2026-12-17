@@ -11,6 +11,7 @@ RUN \
     libasound2t64 \
     libgbm1 \
     libgl1 \
+    libgomp1 \
     libgtk-3-0t64 \
     libnss3 \
     libsecret-1-0 \
@@ -79,10 +80,6 @@ RUN \
 
 COPY --chmod=0755 root/usr/bin/lms root/usr/bin/lm-studio /usr/bin/
 COPY --chmod=0755 root/tuxee-init/ /opt/tuxee/lm-studio-init/
-
-RUN apt-get update && \
-  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libegl1 libgomp1 && \
-  rm -rf /var/lib/apt/lists/*
 
 EXPOSE 1234
 

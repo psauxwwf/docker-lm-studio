@@ -6,6 +6,7 @@ dotenv: [".env"]
 
 vars:
   DOCKER_COMPOSE: docker compose --project-directory . -f docker-compose.yaml
+  DOCKER_COMPOSE_NVIDIA: "{{.DOCKER_COMPOSE}} -f docker-compose.nvidia.yaml"
   SERVICE: lm-studio
 
 env:
@@ -17,6 +18,12 @@ tasks:
     silent: true
     cmds:
       - "{{.DOCKER_COMPOSE}} build {{.SERVICE}}"
+
+  image:build:nvidia:
+    desc: Build the NVIDIA LM Studio Docker image and its base.
+    silent: true
+    cmds:
+      - "{{.DOCKER_COMPOSE_NVIDIA}} build {{.SERVICE}}"
 
   image:push:
     desc: Build and push the LM Studio Docker image.
@@ -31,6 +38,19 @@ tasks:
     cmds:
       - "{{.DOCKER_COMPOSE}} pull {{.SERVICE}}"
 
+  image:push:nvidia:
+    desc: Build and push the NVIDIA LM Studio Docker image.
+    silent: true
+    cmds:
+      - task: image:build:nvidia
+      - "{{.DOCKER_COMPOSE_NVIDIA}} push {{.SERVICE}}"
+
+  image:pull:nvidia:
+    desc: Pull the published NVIDIA LM Studio Docker image.
+    silent: true
+    cmds:
+      - "{{.DOCKER_COMPOSE_NVIDIA}} pull {{.SERVICE}}"
+
   image:publish:
     desc: Build, tag, and push the LM Studio Docker image.
     preconditions:
@@ -43,6 +63,19 @@ tasks:
       - docker image tag ghcr.io/psauxwwf/docker-lm-studio:latest ghcr.io/psauxwwf/docker-lm-studio:{{.VERSION}}
       - docker push ghcr.io/psauxwwf/docker-lm-studio:latest
       - docker push ghcr.io/psauxwwf/docker-lm-studio:{{.VERSION}}
+
+  image:publish:nvidia:
+    desc: Build, tag, and push the NVIDIA LM Studio Docker image.
+    preconditions:
+      - sh: test -n "${LM_STUDIO_VERSION:-}"
+        msg: LM_STUDIO_VERSION is required, e.g. LM_STUDIO_VERSION=1.2.3 task image:publish:nvidia
+    vars:
+      VERSION: "{{.LM_STUDIO_VERSION}}"
+    cmds:
+      - task: image:build:nvidia
+      - docker image tag ghcr.io/psauxwwf/docker-lm-studio:nvidia-latest ghcr.io/psauxwwf/docker-lm-studio:nvidia-{{.VERSION}}
+      - docker push ghcr.io/psauxwwf/docker-lm-studio:nvidia-latest
+      - docker push ghcr.io/psauxwwf/docker-lm-studio:nvidia-{{.VERSION}}
 
   release:create:
     desc: Create a GitHub Release for the requested version.
@@ -65,7 +98,7 @@ tasks:
     desc: Start the NVIDIA container.
     silent: true
     cmds:
-      - "{{.DOCKER_COMPOSE}} -f docker-compose.nvidia.yaml up -d {{.SERVICE}}"
+      - "{{.DOCKER_COMPOSE_NVIDIA}} up -d {{.SERVICE}}"
 
   up:amd:
     desc: Start the AMD container.

@@ -51,7 +51,13 @@ task up:cpu
 Alternatively, start with a GPU override:
 
 ```bash
+task image:build:nvidia
 task up:nvidia
+```
+
+For AMD or Intel, use the base image:
+
+```bash
 task up:amd
 task up:intel
 ```
@@ -62,12 +68,17 @@ The hardware-specific tasks use the corresponding `docker-compose.*.yaml` overri
 
 ```bash
 task image:build
+task image:build:nvidia
 task image:push
+task image:push:nvidia
 LM_STUDIO_VERSION=1.2.3 task image:publish
+LM_STUDIO_VERSION=1.2.3 task image:publish:nvidia
 LM_STUDIO_VERSION=1.2.3 task release:create
 ```
 
-The resulting image is `ghcr.io/psauxwwf/docker-lm-studio:latest`.
+The base image is `ghcr.io/psauxwwf/docker-lm-studio:latest`; the NVIDIA image is
+`ghcr.io/psauxwwf/docker-lm-studio:nvidia-latest`. Versioned tags use `:1.2.3`
+and `:nvidia-1.2.3`, respectively. The NVIDIA image adds `libegl1` to the base image.
 
 ## Build arguments
 

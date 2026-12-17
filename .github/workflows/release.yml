@@ -31,8 +31,13 @@ jobs:
         with:
           version: 3.x
 
-      - name: Publish image
+      - name: Publish base image
         run: task image:publish
+        env:
+          LM_STUDIO_VERSION: ${{ inputs.version }}
+
+      - name: Publish NVIDIA image
+        run: task image:publish:nvidia
         env:
           LM_STUDIO_VERSION: ${{ inputs.version }}
 
