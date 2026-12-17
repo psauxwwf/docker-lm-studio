@@ -1,10 +1,9 @@
-FROM ghcr.io/linuxserver/baseimage-selkies:arch
+FROM ghcr.io/linuxserver/baseimage-selkies:debiantrixie
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 ARG INSTALL_LMSTUDIO_RUNTIME_PACKAGES=false
 ARG INSTALL_OPTIONAL_HELPER_PACKAGES=true
-ARG INSTALL_X11_FALLBACK_PACKAGES=true
 
 # title
 ENV TITLE="LM Studio" \
@@ -20,22 +19,18 @@ RUN \
 RUN \
   echo "**** install packages ****" && \
   required_packages=( \
-    gtk3 \
+    libgtk-3-0t64 \
     kde-cli-tools \
     plasma-desktop \
     rsync \
   ) && \
   lmstudio_runtime_packages=( \
-    cuda \
-    vulkan-headers \
+    nvidia-cuda-toolkit \
+    libvulkan-dev \
   ) && \
   optional_helper_packages=( \
-    python \
+    python3 \
     wl-clipboard \
-  ) && \
-  x11_fallback_packages=( \
-    kwin-x11 \
-    plasma-x11-session \
   ) && \
   packages=("${required_packages[@]}") && \
   if [[ "${INSTALL_LMSTUDIO_RUNTIME_PACKAGES,,}" == "true" ]]; then \
@@ -44,13 +39,12 @@ RUN \
   if [[ "${INSTALL_OPTIONAL_HELPER_PACKAGES,,}" == "true" ]]; then \
     packages+=("${optional_helper_packages[@]}"); \
   fi && \
-  if [[ "${INSTALL_X11_FALLBACK_PACKAGES,,}" == "true" ]]; then \
-    packages+=("${x11_fallback_packages[@]}"); \
-  fi && \
-  pacman -Sy --noconfirm --needed "${packages[@]}" && \
+  apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    "${packages[@]}" && \
   rm -rf \
-    /var/cache/pacman/pkg/* \
-    /var/lib/pacman/sync/*
+    /var/lib/apt/lists/* \
+    /var/cache/apt/archives/*
 
 RUN \
   echo "**** install lm studio appimage ****" && \
@@ -75,20 +69,21 @@ RUN \
 RUN \
   echo "**** configure lm studio ****" && \
   chmod -R o+rX /opt/lm-studio && \
-  cp \
-    /opt/lm-studio/usr/share/icons/hicolor/0x0/apps/lm-studio.png \
+  icons=(/opt/lm-studio/usr/share/icons/hicolor/*/apps/lm-studio.png) && \
+  install -Dm644 \
+    "${icons[0]}" \
     /usr/share/icons/hicolor/512x512/apps/lm-studio.png && \
   sed -i \
     's#^Exec=.*#Exec=/usr/bin/lm-studio#g' \
-    /opt/lm-studio/lm-studio.desktop && \
+    /opt/lm-studio/*.desktop && \
   cp \
-    /opt/lm-studio/lm-studio.desktop \
-    /usr/share/applications/
+    /opt/lm-studio/*.desktop \
+    /usr/share/applications/lm-studio.desktop
 
 RUN \
   echo "**** application tweaks ****" && \
   setcap -r \
-    /usr/sbin/kwin_wayland
+    /usr/bin/kwin_wayland
 
 # add local files
 COPY /root /

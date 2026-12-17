@@ -1,6 +1,6 @@
 # docker-lm-studio
 
-Minimal LM Studio container image based on `ghcr.io/linuxserver/baseimage-selkies:arch`.
+Minimal LM Studio container image based on `ghcr.io/linuxserver/baseimage-selkies:debiantrixie`.
 
 This fork keeps the LinuxServer.io Selkies desktop runtime and LM Studio overlay, but removes unrelated developer tooling. The container starts LM Studio's API server automatically and exposes the GUI through Selkies.
 
@@ -100,12 +100,12 @@ ghcr.io/psauxwwf/docker-lm-studio:latest
 
 ## Build Args
 
-The Dockerfile splits pacman packages into build-time groups.
+The Dockerfile splits APT packages into build-time groups.
 
 Required packages are always installed:
 
 ```bash
-gtk3
+libgtk-3-0t64
 kde-cli-tools
 plasma-desktop
 rsync
@@ -114,8 +114,8 @@ rsync
 LM Studio runtime packages are optional and disabled by default:
 
 ```bash
-cuda
-vulkan-headers
+nvidia-cuda-toolkit
+libvulkan-dev
 ```
 
 Enable them with:
@@ -127,7 +127,7 @@ INSTALL_LMSTUDIO_RUNTIME_PACKAGES=true task build
 Optional helper packages are enabled by default:
 
 ```bash
-python
+python3
 wl-clipboard
 ```
 
@@ -137,25 +137,11 @@ Disable them with:
 INSTALL_OPTIONAL_HELPER_PACKAGES=false task build
 ```
 
-X11 fallback packages are disabled by default:
-
-```bash
-kwin-x11
-plasma-x11-session
-```
-
-Enable them with:
-
-```bash
-INSTALL_X11_FALLBACK_PACKAGES=true task build
-```
-
 Current compose defaults:
 
 ```yaml
 INSTALL_LMSTUDIO_RUNTIME_PACKAGES: ${INSTALL_LMSTUDIO_RUNTIME_PACKAGES:-false}
 INSTALL_OPTIONAL_HELPER_PACKAGES: ${INSTALL_OPTIONAL_HELPER_PACKAGES:-true}
-INSTALL_X11_FALLBACK_PACKAGES: ${INSTALL_X11_FALLBACK_PACKAGES:-false}
 ```
 
 ## Runtime Updates
@@ -205,7 +191,7 @@ Developer -> Server Settings -> Auto-Evict
 
 ## Notes
 
-- `cuda` is not installed by default. NVIDIA driver libraries should be provided by NVIDIA Container Toolkit, while LM Studio manages its own inference runtime packs.
-- `vulkan-headers` is not installed by default because it is a header package, not a runtime dependency.
+- `nvidia-cuda-toolkit` is not installed by default. NVIDIA driver libraries should be provided by NVIDIA Container Toolkit, while LM Studio manages its own inference runtime packs.
+- `libvulkan-dev` is not installed by default because it provides headers, not a runtime dependency.
 - The manual desktop shortcut for starting LMS was removed. The API server is started by the embedded s6 service instead.
-- X11 fallback is disabled by default. Enable `INSTALL_X11_FALLBACK_PACKAGES=true` only if you need the baseimage fallback path.
+- Plasma 6.8 dropped the X11 session packages, so the desktop always runs through Wayland (`PIXELFLUX_WAYLAND=true`).

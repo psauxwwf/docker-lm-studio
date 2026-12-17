@@ -89,10 +89,9 @@ dbus-run-session bash -c '
     WAYLAND_DISPLAY=wayland-1 kwin_wayland --no-lockscreen --xwayland &
     KWIN_PID=$!
     sleep 2
-    if [ -f /usr/lib/libexec/polkit-kde-authentication-agent-1 ]; then
-        /usr/lib/libexec/polkit-kde-authentication-agent-1 &
-    elif [ -f /usr/libexec/polkit-kde-authentication-agent-1 ]; then
-        /usr/libexec/polkit-kde-authentication-agent-1 &
+    POLKIT_AGENT="$(find /usr/lib /usr/libexec -name polkit-kde-authentication-agent-1 -type f -print -quit 2>/dev/null)"
+    if [ -n "$POLKIT_AGENT" ]; then
+        "$POLKIT_AGENT" &
     fi
     WAYLAND_DISPLAY=wayland-0 plasmashell
     kill $KWIN_PID
