@@ -3,5 +3,11 @@ services:
   lm-studio:
     devices:
       - /dev/dri:/dev/dri
+    group_add:
+      - video   # /dev/dri/card0
+      - "993"   # host render group: /dev/dri/renderD128
+    volumes:
+      # Adds tuxee to the device groups (runuser drops supplementary groups from group_add).
+      - ./root/tuxee-init/lms-server.sh:/opt/tuxee/lm-studio-init/lms-server.sh:ro
     environment:
       - AUTO_GPU=true
