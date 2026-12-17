@@ -1,4 +1,5 @@
 /config
+/tuxee-state
 /.git
 /.github
 /docker-lm-studio.tar.gz

@@ -17,15 +17,19 @@ x-lm-studio: &lm-studio
   container_name: lm-studio
   volumes:
     - ./config:/config
+    # Keep /config for paths written by older images, while Tuxee uses its own home.
+    - ./config:/home/tuxee
+    - ./tuxee-state:/var/lib/tuxee
   environment:
+    - TUXEE_USER=tuxee
+    - TUXEE_PASSWORD=${TUXEE_PASSWORD:-tuxee}
     - PUID=1000
     - PGID=1000
     - TZ=Etc/UTC
     - LMS_UPDATE=${LMS_UPDATE-true}
   ports:
     - '1234:1234/tcp'
-    # - '3000:3000/tcp'
-    - '3001:3001/tcp'
+    - '3000:443/tcp'
   network_mode: "bridge"
   restart: unless-stopped
   ipc: host

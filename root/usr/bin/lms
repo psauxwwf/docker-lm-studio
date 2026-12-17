@@ -6,7 +6,7 @@ fi
 
 if [ ! -f "$HOME/.lmstudio/.internal/llmster-install-location.json" ]; then
   mkdir -p "$HOME/.lmstudio/.internal"
-  rsync -av --ignore-existing \
+  rsync -a --ignore-existing \
     /opt/lm-studio/.lmstudio/* \
     "$HOME/.lmstudio/"
   cp \

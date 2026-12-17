@@ -1,27 +1,21 @@
-FROM ghcr.io/linuxserver/baseimage-selkies:debiantrixie
+FROM ghcr.io/psauxwwf/tuxee:latest
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
 ARG INSTALL_LMSTUDIO_RUNTIME_PACKAGES=false
 ARG INSTALL_OPTIONAL_HELPER_PACKAGES=true
 
-# title
-ENV TITLE="LM Studio" \
-    PIXELFLUX_WAYLAND=true \
-    NO_GAMEPAD=true
-
-RUN \
-  echo "**** add icon ****" && \
-  curl -o \
-    /usr/share/selkies/www/icon.png \
-    https://raw.githubusercontent.com/linuxserver/docker-templates/master/linuxserver.io/img/lmstudio-logo.png
-
 RUN \
   echo "**** install packages ****" && \
   required_packages=( \
+    libasound2t64 \
+    libgbm1 \
+    libgl1 \
     libgtk-3-0t64 \
-    kde-cli-tools \
-    plasma-desktop \
+    libnss3 \
+    libsecret-1-0 \
+    libvulkan1 \
+    mesa-vulkan-drivers \
     rsync \
   ) && \
   lmstudio_runtime_packages=( \
@@ -30,7 +24,7 @@ RUN \
   ) && \
   optional_helper_packages=( \
     python3 \
-    wl-clipboard \
+    xclip \
   ) && \
   packages=("${required_packages[@]}") && \
   if [[ "${INSTALL_LMSTUDIO_RUNTIME_PACKAGES,,}" == "true" ]]; then \
@@ -63,8 +57,7 @@ RUN \
   echo "**** install lm studio cli ****" && \
   curl -fsSL https://lmstudio.ai/install.sh | HOME=/opt/lm-studio bash && \
   rm -rf \
-    /config/.cache \
-    /config/.config
+    /opt/lm-studio/.cache
 
 RUN \
   echo "**** configure lm studio ****" && \
@@ -81,20 +74,23 @@ RUN \
     /usr/share/applications/lm-studio.desktop
 
 RUN \
-  echo "**** application tweaks ****" && \
-  setcap -r \
-    /usr/bin/kwin_wayland
+  mkdir -p /opt/tuxee/lm-studio-init && \
+  cp /init/openssh-server.sh /opt/tuxee/lm-studio-init/openssh-server.sh
 
-# add local files
-COPY /root /
+COPY --chmod=0755 root/usr/bin/lms root/usr/bin/lm-studio /usr/bin/
+COPY --chmod=0755 root/tuxee-init/ /opt/tuxee/lm-studio-init/
 
-# ports and volumes
-EXPOSE 3000 1234
+RUN apt-get update && \
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libegl1 libgomp1 && \
+  rm -rf /var/lib/apt/lists/*
 
-VOLUME /config
+EXPOSE 1234
+
+# /init is a volume in the base image; keep our init scripts in an image-owned directory.
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/entrypoint", "/opt/tuxee/lm-studio-init"]
+CMD ["/usr/local/bin/tuxee", "serve", "--config", "/etc/tuxee/config.json"]
 
 # set version label
 ARG BUILD_DATE
 ARG VERSION
-LABEL build_version="Linuxserver.io version:- ${VERSION} Build-date:- ${BUILD_DATE}"
-LABEL maintainer="thelamer"
+LABEL build_version="${VERSION}" build_date="${BUILD_DATE}"
